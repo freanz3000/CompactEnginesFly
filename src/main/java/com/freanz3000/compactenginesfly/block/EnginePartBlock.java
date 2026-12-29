@@ -79,16 +79,15 @@ public class EnginePartBlock extends Block {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide) {
-            BlockPos m = masterPos(pos, state);
-            BlockState ms = level.getBlockState(m);
-            if (ms.getBlock() instanceof CompactEngineBlock && ms.getValue(CompactEngineBlock.FACING) == state.getValue(FACING)) {
-                level.destroyBlock(m, true);
-            }
+    @Override
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        BlockPos master = masterPos(pos, state);
+        BlockState masterState = level.getBlockState(master);
+        if (masterState.getBlock() instanceof CompactEngineBlock
+            && masterState.getValue(CompactEngineBlock.FACING) == state.getValue(FACING)) {
+            level.destroyBlock(master, true);
         }
-
-        super.onRemove(state, level, pos, newState, isMoving); // no onRemove
+        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
     }
 
     static {
