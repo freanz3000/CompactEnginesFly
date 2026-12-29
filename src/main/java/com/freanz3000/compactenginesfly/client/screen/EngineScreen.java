@@ -86,7 +86,7 @@ public class EngineScreen extends AbstractContainerScreen<EngineMenu> {
     private void drawClipped(GuiGraphicsExtractor graphics, Component text, int x, int y, int maxWidth, int color) {
         List<FormattedCharSequence> parts = this.font.split(text, maxWidth);
         if (!parts.isEmpty()) {
-            graphics.text(this.font, parts.getFirst(), x, y, color, false);
+            graphics.text(this.font, parts.get(0), x, y, color, false);
         }
     }
 
