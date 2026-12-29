@@ -2,7 +2,6 @@ package com.freanz3000.compactenginesfly.block.entity;
 
 import com.freanz3000.compactenginesfly.block.CompactEngineBlock;
 import com.freanz3000.compactenginesfly.block.EngineType;
-import com.freanz3000.compactenginesfly.client.sound.EngineSoundManager;
 import com.freanz3000.compactenginesfly.menu.EngineMenu;
 import com.freanz3000.compactenginesfly.registry.ModBlockEntities;
 import com.freanz3000.compactenginesfly.registry.ModItems;
