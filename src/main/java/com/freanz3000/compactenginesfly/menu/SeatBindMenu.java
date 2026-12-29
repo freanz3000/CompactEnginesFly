@@ -65,7 +65,7 @@ public class SeatBindMenu extends AbstractContainerMenu {
             ItemStack carried = this.getCarried();
             ItemStack value = carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1);
             this.ghost.setItem(slotId, value);
-            if (!player.level().isClientSide && this.be != null) { //isClientSide fucked
+            if (!player.level().isClientSide() && this.be != null) { //isClientSide fucked
                 this.be.setFrequency(slotId, value);
             }
 
