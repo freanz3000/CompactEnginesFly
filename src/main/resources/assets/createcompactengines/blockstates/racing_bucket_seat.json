@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "createcompactengines:block/racing_bucket_seat" },
+    "facing=south": { "model": "createcompactengines:block/racing_bucket_seat", "y": 180 },
+    "facing=west":  { "model": "createcompactengines:block/racing_bucket_seat", "y": 270 },
+    "facing=east":  { "model": "createcompactengines:block/racing_bucket_seat", "y": 90 }
+  }
+}
