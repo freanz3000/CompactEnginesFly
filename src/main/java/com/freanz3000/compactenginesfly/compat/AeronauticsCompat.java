@@ -18,7 +18,7 @@ public final class AeronauticsCompat {
     }
 
     public static void tryClaimControl(Player player, BlockPos seatPos, Level level) {
-        if (LOADED && !level.isClientSide) {
+        if (LOADED && !level.isClientSide()) {
             try {
                 if (tryActivateNearbyTypewriter(player, seatPos, level)) {
                     LOGGER.debug("Activated nearby Linked Typewriter for player {}", player.getName().getString());
