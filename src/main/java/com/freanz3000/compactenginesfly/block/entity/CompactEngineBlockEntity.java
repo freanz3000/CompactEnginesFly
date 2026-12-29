@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
-public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity implements MenuProvider {
+public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity implements ExtendedMenuProvider {
     private final EngineType engineType;
     private final FuelTank tank;
     private final ItemStackHandler upgradeSlot;
@@ -227,7 +227,7 @@ public EngineType getEngineType() {
 
     public void openMenu(Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(this, (buf) -> buf.writeBlockPos(this.worldPosition));
+            serverPlayer.openMenu(this);
         }
 
     }
@@ -254,6 +254,11 @@ public EngineType getEngineType() {
         this.tank.read(view.childOrEmpty("Tank"));
         this.upgradeSlot.read(view.childOrEmpty("Upgrade"));
         this.hasIntercooler = this.hasIntercooler();
+    }
+
+    @Override
+    public void writeScreenOpeningData(ServerPlayer player, RegistryFriendlyByteBuf buf) {
+        buf.writeBlockPos(this.worldPosition);
     }
 
     public Component getDisplayName() {
