@@ -59,7 +59,7 @@ public class EnginePartBlock extends Block {
                 }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
         } else {
             return InteractionResult.PASS;
         }
