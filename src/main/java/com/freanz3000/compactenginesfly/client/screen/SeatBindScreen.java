@@ -11,9 +11,7 @@ public class SeatBindScreen extends AbstractContainerScreen<SeatBindMenu> {
     private static final String[] KEYS = new String[]{"W", "S", "A", "D", "␣"};
 
     public SeatBindScreen(SeatBindMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        super(menu, inv, title, 176, 166);
         this.inventoryLabelY = 72;
     }
 
