@@ -13,57 +13,35 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext; //no neoforge
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 public record SeatInputPayload(BlockPos pos, int keys) implements CustomPacketPayload {
-    public static final int FORWARD = 1;
-    public static final int BACK = 2;
-    public static final int LEFT = 4;
-    public static final int RIGHT = 8;
-    public static final int UP = 16;
-    public static final CustomPacketPayload.Type<SeatInputPayload> TYPE = new CustomPacketPayload.Type(Identifier.fromNamespaceAndPath("createcompactengines", "seat_input"));
-    public static final StreamCodec<FriendlyByteBuf, SeatInputPayload> CODEC;
+    public static final int FORWARD = 1, BACK = 2, LEFT = 4, RIGHT = 8, UP = 16;
+    public static final Type<SeatInputPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("createcompactengines", "seat_input"));
+    public static final StreamCodec<FriendlyByteBuf, SeatInputPayload> CODEC =
+        StreamCodec.composite(BlockPos.STREAM_CODEC, SeatInputPayload::pos,
+            ByteBufCodecs.VAR_INT, SeatInputPayload::keys, SeatInputPayload::new);
 
-    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    @Override
+    public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+    public static void register() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(TYPE, CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(TYPE, (payload, context) ->
+            context.server().execute(() -> handle(payload, context.player())));
     }
 
-    public static void handle(SeatInputPayload payload, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            Player player = ctx.player();
-            Level level = player.level();
-            if (level.isLoaded(payload.pos())) {
-                if (level.getBlockState(payload.pos()).getBlock() instanceof RacingBucketSeatBlock) {
-                    boolean var10000;
-                    label32: {
-                        Entity patt0$temp = player.getVehicle();
-                        if (patt0$temp instanceof SeatEntity) {
-                            SeatEntity seat = (SeatEntity)patt0$temp;
-                            if (seat.blockPosition().equals(payload.pos())) {
-                                var10000 = true;
-                                break label32;
-                            }
-                        }
+    private static void handle(SeatInputPayload payload, Player player) {
+        Level level = player.level();
+        if (!level.isLoaded(payload.pos())) return;
+        if (!(level.getBlockState(payload.pos()).getBlock() instanceof RacingBucketSeatBlock)) return;
 
-                        var10000 = false;
-                    }
+        Entity vehicle = player.getVehicle();
+        boolean sitting = vehicle instanceof SeatEntity seat && seat.blockPosition().equals(payload.pos());
+        int keys = sitting ? payload.keys() & 31 : 0;
+        if (!sitting && payload.keys() != 0) return;
 
-                    boolean sitting = var10000;
-                    int keys = sitting ? payload.keys() & 31 : 0;
-                    if (sitting || payload.keys() == 0) {
-                        BlockEntity patt0$temp = level.getBlockEntity(payload.pos());
-                        if (patt0$temp instanceof RacingBucketSeatBlockEntity) {
-                            RacingBucketSeatBlockEntity be = (RacingBucketSeatBlockEntity)patt0$temp;
-                            be.setKeys(keys);
-                        }
-
-                    }
-                }
-            }
-        });
-    }
-
-    static {
-        CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, SeatInputPayload::pos, ByteBufCodecs.VAR_INT, SeatInputPayload::keys, SeatInputPayload::new);
+        BlockEntity blockEntity = level.getBlockEntity(payload.pos());
+        if (blockEntity instanceof RacingBucketSeatBlockEntity seat) seat.setKeys(keys);
     }
 }

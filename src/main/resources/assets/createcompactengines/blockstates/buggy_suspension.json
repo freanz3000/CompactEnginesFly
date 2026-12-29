@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "createcompactengines:block/buggy_suspension", "y": 90 },
-    "facing=east":  { "model": "createcompactengines:block/buggy_suspension", "y": 180 },
-    "facing=south": { "model": "createcompactengines:block/buggy_suspension", "y": 270 },
-    "facing=west":  { "model": "createcompactengines:block/buggy_suspension" }
-  }
-}
