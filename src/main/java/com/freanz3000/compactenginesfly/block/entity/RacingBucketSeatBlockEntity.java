@@ -9,7 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.entity.player.Player;
@@ -142,8 +142,8 @@ public class RacingBucketSeatBlockEntity extends BlockEntity {
                 }
 
                 @Override
-                public void writeScreenOpeningData(ServerPlayer player, RegistryFriendlyByteBuf buf) {
-                    buf.writeBlockPos(pos);
+                public BlockPos getScreenOpeningData(ServerPlayer player) {
+                    return pos;
                 }
             });
         }
