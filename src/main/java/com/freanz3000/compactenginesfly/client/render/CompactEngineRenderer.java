@@ -42,7 +42,7 @@ public class CompactEngineRenderer extends KineticBlockEntityRenderer<CompactEng
         if (shaft == null) {
             shaft = CachedBuffers.partial(AllPartialModels.SHAFT, state.blockState);
         }
-        state.model = shaft.light(state.lightCoords)
+        state.model = shaft.cardinalLighting(SmartBlockEntityRenderer.getCardinalLighting(level)).light(state.lightCoords)
             .color(KineticBlockEntityRenderer.getTintColor(be))
             .extractRenderState();
         state.axis = facing.getAxis();
