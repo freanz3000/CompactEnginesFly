@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:plates/brass"
-    },
-    "C": {
-      "item": "create:brass_casing"
-    },
-    "I": {
-      "tag": "c:plates/iron"
-    },
-    "P": {
-      "item": "minecraft:piston"
-    },
-    "S": {
-      "item": "create:shaft"
-    }
+    "B": "#c:plates/brass",
+    "C": "create:brass_casing",
+    "I": "#c:plates/iron",
+    "P": "minecraft:piston",
+    "S": "create:shaft"
   },
   "pattern": [
     "BCB",
