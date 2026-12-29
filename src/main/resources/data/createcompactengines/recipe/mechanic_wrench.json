@@ -3,21 +3,11 @@
   "accept_mirrored": true,
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:plates/brass"
-    },
-    "P": {
-      "item": "create:precision_mechanism"
-    },
-    "G": {
-      "item": "create:cogwheel"
-    },
-    "I": {
-      "tag": "c:plates/iron"
-    },
-    "S": {
-      "item": "create:shaft"
-    }
+    "B": "#c:plates/brass",
+    "P": "create:precision_mechanism",
+    "G": "create:cogwheel",
+    "I": "#c:plates/iron",
+    "S": "create:shaft"
   },
   "pattern": [
     "B B",
