@@ -25,7 +25,7 @@ public final class ClientSeatInput {
         Entity vehicle = mc.player.getVehicle();
         if (vehicle instanceof SeatEntity seat
                 && mc.level.getBlockState(seat.blockPosition()).getBlock() instanceof RacingBucketSeatBlock
-                && mc.screen == null) {
+                && mc.gui.screen() == null) {
             seatPos = seat.blockPosition();
             if (mc.options.keyUp.isDown()) keys |= SeatInputPayload.FORWARD;
             if (mc.options.keyDown.isDown()) keys |= SeatInputPayload.BACK;
