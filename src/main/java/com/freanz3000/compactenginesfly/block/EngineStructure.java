@@ -52,7 +52,7 @@ public final class EngineStructure {
     }
 
     public static void removeParts(Level level, BlockPos master, Direction facing) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             for(int d = 0; d < 3; ++d) {
                 for(int s = 0; s < 3; ++s) {
                     if (d != 0 || s != 1) {
