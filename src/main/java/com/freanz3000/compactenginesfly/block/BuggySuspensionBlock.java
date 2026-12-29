@@ -135,18 +135,13 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
         return InteractionResult.PASS;
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide) {
-            BlockEntity var7 = level.getBlockEntity(pos);
-            if (var7 instanceof BuggySuspensionBlockEntity) {
-                BuggySuspensionBlockEntity be = (BuggySuspensionBlockEntity)var7;
-                if (!be.getWheel().isEmpty()) {
-                    Containers.dropItemStack(level, (double)pos.getX() + (double)0.5F, (double)pos.getY() + (double)0.5F, (double)pos.getZ() + (double)0.5F, be.getWheel());
-                }
-            }
+    @Override
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof BuggySuspensionBlockEntity be && !be.getWheel().isEmpty()) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, be.getWheel());
         }
-
-        super.onRemove(state, level, pos, newState, movedByPiston); // onRemove fucked
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     public static BlockPos hubBlockPos(BlockPos mount, Direction facing) {
