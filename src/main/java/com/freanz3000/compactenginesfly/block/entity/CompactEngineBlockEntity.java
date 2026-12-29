@@ -178,7 +178,7 @@ public EngineType getEngineType() {
     public void tick() {
         super.tick();
         if (this.level != null) {
-            if (this.level.isClientSide) {
+            if (this.level.isClientSide()) {
                 EngineSoundManager.tickEngine(this);
             } else {
                 boolean running = this.hasFuel() && this.isEngineRunning();
