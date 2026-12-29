@@ -1,10 +1,11 @@
-package com.freanz3000.compactenginesfly.block.entity; //shit needs to go all the create aeronautics stuff and sable out
+package com.freanz3000.compactenginesfly.block.entity;
 
 import com.freanz3000.compactenginesfly.compat.WheelFlip;
 import com.freanz3000.compactenginesfly.registry.ModBlockEntities;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -12,8 +13,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.Nullable;
 
 public class BuggySuspensionBlockEntity extends KineticBlockEntity {
