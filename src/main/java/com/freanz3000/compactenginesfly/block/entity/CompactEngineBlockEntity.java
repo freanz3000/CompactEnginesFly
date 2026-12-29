@@ -69,7 +69,7 @@ public EngineType getEngineType() {
         return this.engineType;
     }
 
-    public FuelTank getTank() {
+    public FluidTank getTank() {
         return this.tank;
     }
 
