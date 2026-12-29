@@ -71,7 +71,7 @@ public class CompactEngineBlock extends KineticBlock implements IBE<CompactEngin
                 this.withBlockEntityDo(level, pos, (be) -> be.openMenu(player));
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
         } else {
             return InteractionResult.PASS;
         }
