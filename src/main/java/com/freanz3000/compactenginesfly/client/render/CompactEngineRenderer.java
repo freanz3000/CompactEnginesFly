@@ -6,7 +6,7 @@ import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
-import com.zurrtum.create.client.content.kinetics.base.SingleKineticRenderState;
+
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -16,26 +16,26 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class CompactEngineRenderer extends KineticBlockEntityRenderer<CompactEngineBlockEntity, SingleKineticRenderState> {
+public class CompactEngineRenderer extends KineticBlockEntityRenderer<CompactEngineBlockEntity, KineticBlockEntityRenderer.KineticRenderState> {
     public CompactEngineRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    public SingleKineticRenderState createRenderState() {
-        return new SingleKineticRenderState();
+    public KineticBlockEntityRenderer.KineticRenderState createRenderState() {
+        return new KineticBlockEntityRenderer.KineticRenderState();
     }
 
     @Override
     public void extractRenderState(
         CompactEngineBlockEntity be,
-        SingleKineticRenderState state,
+        KineticBlockEntityRenderer.KineticRenderState state,
         float partialTicks,
         Vec3 cameraPosition,
         @Nullable CrumblingOverlay crumblingOverlay
     ) {
         Level level = SmartBlockEntityRenderer.extractBase(be, state, crumblingOverlay);
-        Direction facing = state.blockState.getValue(CompactEngineBlock.FACING);
+        Direction facing = be.getBlockState().getValue(CompactEngineBlock.FACING);
         float angle = KineticBlockEntityRenderer.getDegreesWithoutBeOffset(facing.getAxis(), be, state, level);
         PartialModel shaftModel = AllPartialModels.SHAFT_HALF;
         SuperByteBuffer shaft = CachedBuffers.partialFacing(shaftModel, state.blockState, facing);
