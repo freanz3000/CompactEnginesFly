@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
-@OnlyIn(Dist.CLIENT)
+
 public final class EngineSoundManager {
     private static final Map<BlockPos, EngineSoundInstance> ACTIVE = new HashMap();
 
