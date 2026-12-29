@@ -3,7 +3,7 @@ package com.freanz3000.compactenginesfly.menu;
 import com.freanz3000.compactenginesfly.block.entity.CompactEngineBlockEntity;
 import com.freanz3000.compactenginesfly.registry.ModItems;
 import com.freanz3000.compactenginesfly.registry.ModMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -19,7 +19,7 @@ public class EngineMenu extends AbstractContainerMenu {
     private final CompactEngineBlockEntity blockEntity;
     private final ContainerData data;
 
-    public EngineMenu(int id, Inventory inv, FriendlyByteBuf buf) {
+    public EngineMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
         this(id, inv, (CompactEngineBlockEntity)inv.player.level().getBlockEntity(buf.readBlockPos()));
     }
 
