@@ -1,6 +1,7 @@
 package com.freanz3000.compactenginesfly;
 
 import com.freanz3000.compactenginesfly.registry.*;
+import com.freanz3000.compactenginesfly.network.SeatInputPayload;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ public final class CompactEnginesFly implements ModInitializer {
         ModMenus.ENGINE_MENU.get();
         ModCreativeTabs.MAIN_TAB.get();
         ModSounds.ENGINE_LOOP.get();
+        SeatInputPayload.register();
         LOGGER.info("Create Compact Engines (Fabric) initialized");
     }
 }
