@@ -95,7 +95,7 @@ public class MechanicWrenchItem extends Item {
                     return null;
                 } else if (context.getClickedFace() != state.getValue(HorizontalDirectionalBlock.FACING)) {
                     return null;
-                } else if (level.isClientSide) {
+                } else if (level.isClientSide()) {
                     return InteractionResult.SUCCESS;
                 } else {
                     Boolean flipped = susp.flipWheel();
