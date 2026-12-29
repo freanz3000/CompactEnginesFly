@@ -19,6 +19,7 @@ public final class CompactEnginesFly implements ModInitializer {
         ModMenus.ENGINE_MENU.get();
         ModCreativeTabs.MAIN_TAB.get();
         ModSounds.ENGINE_LOOP.get();
+        ModCapabilities.register();
         SeatInputPayload.register();
         LOGGER.info("Create Compact Engines (Fabric) initialized");
     }
