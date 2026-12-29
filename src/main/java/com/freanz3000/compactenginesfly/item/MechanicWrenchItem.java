@@ -103,7 +103,7 @@ public class MechanicWrenchItem extends Item {
                         return null;
                     } else {
                         level.playSound((Player)null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.4F, flipped ? 0.9F : 1.1F);
-                        player.sendOverlayMessage(Component.translatable(flipped ? "item.createcompactengines.mechanic_wrench.wheel_flipped" : "item.createcompactengines.mechanic_wrench.wheel_unflipped"), true); //displayclientmessage broken
+                        player.sendOverlayMessage(Component.translatable(flipped ? "item.createcompactengines.mechanic_wrench.wheel_flipped" : "item.createcompactengines.mechanic_wrench.wheel_unflipped")); //displayclientmessage broken
                         return InteractionResult.CONSUME;
                     }
                 }
@@ -116,7 +116,7 @@ public class MechanicWrenchItem extends Item {
     }
 
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        Item create = (Item)AllItems.WRENCH.get(); //.get fucked
+        Item create = (Item)AllItems.WRENCH; //.get fucked
         InteractionResult r = create.interactLivingEntity(new ItemStack(create), player, target, hand);
         if (r.consumesAction()) {
             return r;
