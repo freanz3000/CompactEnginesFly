@@ -13,7 +13,7 @@ public final class WheelFlip {
     }
 
     private static @Nullable DataComponentType<Boolean> type() {
-        return (DataComponentType)BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(FLIPPED_ID).orElse((Object)null); //line may be broken
+        return (DataComponentType)BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(FLIPPED_ID).orElse(null); //line may be broken
     }
 
     public static boolean isAvailable() {
