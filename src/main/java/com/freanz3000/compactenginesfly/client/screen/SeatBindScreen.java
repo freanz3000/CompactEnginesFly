@@ -29,7 +29,7 @@ public class SeatBindScreen extends AbstractContainerScreen<SeatBindMenu> {
     }
 
     @Override
-    protected void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         panel(graphics, this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight);
 
         for (Slot slot : this.menu.slots) {
