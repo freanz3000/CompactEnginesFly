@@ -42,7 +42,7 @@ public class MechanicWrenchItem extends Item {
             for(Identifier id : BuiltInRegistries.ITEM.keySet()) {
                 String ns = id.getNamespace();
                 if (!ns.equals("createcompactengines") && !ns.equals("create")) {
-                    Item item = (Item)BuiltInRegistries.ITEM.get(id); //line kinda broken
+                    Item item = (Item)BuiltInRegistries.ITEM.getValue(id); //line kinda broken
                     if (!(item instanceof MechanicWrenchItem) && (id.getPath().contains("wrench") || (new ItemStack(item)).is(WRENCH_TAG))) {
                         list.add(item);
                     }
@@ -66,7 +66,7 @@ public class MechanicWrenchItem extends Item {
                 return own;
             } else {
                 BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, context.isInside());
-                Item create = (Item)AllItems.WRENCH.get(); //.get completely fucked
+                Item create = (Item)AllItems.WRENCH; //.get completely fucked
                 InteractionResult r = create.useOn(new UseOnContext(level, player, context.getHand(), new ItemStack(create), hit));
                 if (r.consumesAction()) {
                     return r;
@@ -103,7 +103,7 @@ public class MechanicWrenchItem extends Item {
                         return null;
                     } else {
                         level.playSound((Player)null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.4F, flipped ? 0.9F : 1.1F);
-                        player.displayClientMessage(Component.translatable(flipped ? "item.createcompactengines.mechanic_wrench.wheel_flipped" : "item.createcompactengines.mechanic_wrench.wheel_unflipped"), true); //displayclientmessage broken
+                        player.sendOverlayMessage(Component.translatable(flipped ? "item.createcompactengines.mechanic_wrench.wheel_flipped" : "item.createcompactengines.mechanic_wrench.wheel_unflipped"), true); //displayclientmessage broken
                         return InteractionResult.CONSUME;
                     }
                 }
