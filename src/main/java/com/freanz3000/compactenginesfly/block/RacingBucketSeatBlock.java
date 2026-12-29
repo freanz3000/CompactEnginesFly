@@ -4,6 +4,7 @@ import com.freanz3000.compactenginesfly.block.entity.RacingBucketSeatBlockEntity
 import com.freanz3000.compactenginesfly.compat.AeronauticsCompat;
 import com.freanz3000.compactenginesfly.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.content.contraptions.actors.seat.SeatBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +34,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
-    public static final MapCodec<RacingBucketSeatBlock> CODEC = simpleCodec(RacingBucketSeatBlock::new);
+    public static final MapCodec<RacingBucketSeatBlock> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            instance.group(BlockBehaviour.propertiesCodec()).apply(instance, RacingBucketSeatBlock::new));
     public static final EnumProperty<Direction> FACING;
     private static final VoxelShape SHAPE;
 
