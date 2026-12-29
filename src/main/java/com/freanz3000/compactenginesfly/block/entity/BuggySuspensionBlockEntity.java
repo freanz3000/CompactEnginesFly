@@ -210,7 +210,7 @@ public class BuggySuspensionBlockEntity extends KineticBlockEntity implements Bl
     protected int getSteeringSignal() {
         if (this.level == null) {
             return 0;
-        } else if (this.level.isClientSide) {
+        } else if (this.level.isClientSide()) {
             return this.clientSteeringSignal;
         } else {
             Direction facing = (Direction)this.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
@@ -250,7 +250,7 @@ public class BuggySuspensionBlockEntity extends KineticBlockEntity implements Bl
         if (this.level != null) {
             this.lastChasingYaw = this.chasingYaw;
             this.chasingYaw = Mth.lerp(0.4, this.chasingYaw, this.computeYaw());
-            if (this.level.isClientSide) {
+            if (this.level.isClientSide()) {
                 this.lastExtension = this.extension;
                 if (!this.sablePresent) {
                     this.extension = Mth.lerp(0.15, this.extension, (double)0.5F + ((double)this.clearance - (double)0.5F) * 0.3);
@@ -332,7 +332,7 @@ public class BuggySuspensionBlockEntity extends KineticBlockEntity implements Bl
     }
 
     public Component describe() {
-        int sig = this.level != null && this.level.isClientSide ? this.clientSteeringSignal : this.lastServerSteeringSignal;
+        int sig = this.level != null && this.level.isClientSide() ? this.clientSteeringSignal : this.lastServerSteeringSignal;
         String physicsNote = this.sablePresent ? String.format("§aSable physics + steering (signal %d)", sig) : "§7Visual only — install Sable for real ground collision + steering";
         return Component.literal(String.format("Buggy Suspension [%s]  Clearance %d%%  Stiffness %d%%  Grip %d%%\n%s", NAMES[this.selected], Math.round(this.clearance * 100.0F), Math.round(this.stiffness * 100.0F), Math.round(this.grip * 100.0F), physicsNote));
     }
@@ -380,7 +380,7 @@ public class BuggySuspensionBlockEntity extends KineticBlockEntity implements Bl
     }
 
     private void sync() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             this.sendData();
         }
 
