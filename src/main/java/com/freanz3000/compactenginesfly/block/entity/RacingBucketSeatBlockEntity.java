@@ -47,7 +47,7 @@ public class RacingBucketSeatBlockEntity extends BlockEntity {
     }
 
     private void updateLinks() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             for(int i = 0; i < 5; ++i) {
                 if (this.links[i] == null) {
                     this.links[i] = SeatLinkTransmitter.create(this.level, this.worldPosition, this.freq[i * 2], this.freq[i * 2 + 1]);
