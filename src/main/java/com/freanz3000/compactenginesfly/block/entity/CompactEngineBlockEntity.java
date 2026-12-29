@@ -12,12 +12,10 @@ import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import com.zurrtum.create.infrastructure.fluids.SidedFluidInventory;
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,11 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack; //no neoforge
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;//no neoforge
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;//no neoforge
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;//no neoforge
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity implements MenuProvider {
@@ -72,12 +65,7 @@ public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity imple
         this.tank = new FuelTank(type.tankCapacity);
     }
 
-    private void onFluidChanged(FluidStack stack) {
-        this.setChanged();
-        this.sendData();
-    }
-
-    public EngineType getEngineType() {
+public EngineType getEngineType() {
         return this.engineType;
     }
 
