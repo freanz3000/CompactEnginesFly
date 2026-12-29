@@ -1,5 +1,6 @@
 package com.freanz3000.compactenginesfly.registry;
 
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
@@ -11,7 +12,7 @@ public final class ModCreativeTabs {
     public static final RegistryEntry<CreativeModeTab> MAIN_TAB;
     static {
         Identifier id = Identifier.fromNamespaceAndPath("createcompactengines", "main");
-        CreativeModeTab tab = CreativeModeTab.builder()
+        CreativeModeTab tab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
             .title(Component.translatable("itemGroup.createcompactengines"))
             .icon(() -> new ItemStack(ModItems.V8_ENGINE.get()))
             .displayItems((params, output) -> {
@@ -24,7 +25,7 @@ public final class ModCreativeTabs {
                 output.accept((ItemLike) ModItems.BUGGY_SUSPENSION.get());
                 output.accept((ItemLike) ModItems.RACING_BUCKET_SEAT.get());
             }).build();
-        MAIN_TAB = new RegistryEntry<>(id, BuiltInRegistries.CREATIVE_MODE_TAB.register(id, tab));
+        MAIN_TAB = new RegistryEntry<>(id, Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, tab));
     }
     private ModCreativeTabs() {}
 }
