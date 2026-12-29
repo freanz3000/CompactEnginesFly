@@ -18,7 +18,7 @@ public final class EngineSoundManager {
     }
 
     public static void tickEngine(CompactEngineBlockEntity be) {
-        if (be.getLevel() != null && be.getLevel().isClientSide) {
+        if (be.getLevel() != null && be.getLevel().isClientSide()) {
             BlockPos pos = be.getBlockPos();
             boolean shouldPlay = Math.abs(be.getGeneratedSpeed()) > 0.01F && be.getFuelAmount() > 0;
             EngineSoundInstance existing = (EngineSoundInstance)ACTIVE.get(pos);
