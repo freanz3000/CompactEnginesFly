@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
-    public static final MapCodec<RacingBucketSeatBlock> CODEC = simpleCodec((p) -> new RacingBucketSeatBlock(p));
+    public static final MapCodec<RacingBucketSeatBlock> CODEC = Block.simpleCodec(p -> new RacingBucketSeatBlock(p));
     public static final EnumProperty<Direction> FACING;
     private static final VoxelShape SHAPE;
 
@@ -77,7 +77,7 @@ public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
                 }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
         } else if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else if (isSeatOccupied(level, pos)) {
