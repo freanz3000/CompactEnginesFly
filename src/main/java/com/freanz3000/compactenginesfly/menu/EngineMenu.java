@@ -12,7 +12,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.SlotItemHandler; //no neoforge
+
 
 public class EngineMenu extends AbstractContainerMenu {
     public static final int DATA_COUNT = 6;
@@ -31,7 +31,7 @@ public class EngineMenu extends AbstractContainerMenu {
                 int var10000;
                 switch (index) {
                     case 0 -> var10000 = be.getFuelAmount();
-                    case 1 -> var10000 = be.getTank().getCapacity();
+                    case 1 -> var10000 = be.getTank().getMaxAmountPerStack();
                     case 2 -> var10000 = Math.round(be.calculateAddedStressCapacity() * 10.0F);
                     case 3 -> var10000 = Math.round(be.getGeneratedSpeed() * 10.0F);
                     case 4 -> var10000 = Math.round(be.getCurrentFuelConsumption() * 100.0F);
@@ -49,7 +49,7 @@ public class EngineMenu extends AbstractContainerMenu {
                 return 6;
             }
         };
-        this.addSlot(new SlotItemHandler(be.getUpgradeSlot(), 0, 80, 36) {
+        this.addSlot(new Slot(be.getUpgradeSlot(), 0, 80, 36) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.is((Item)ModItems.INTERCOOLER.get());
             }
