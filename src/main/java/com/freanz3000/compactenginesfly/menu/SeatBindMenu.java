@@ -7,7 +7,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickAction; //originally ClickType, but seems to work
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -60,7 +60,7 @@ public class SeatBindMenu extends AbstractContainerMenu {
 
     }
 
-    public void clicked(int slotId, int button, ClickAction type, Player player) {
+    public void clicked(int slotId, int button, ContainerInput type, Player player) {
         if (slotId >= 0 && slotId < 10) {
             ItemStack carried = this.getCarried();
             ItemStack value = carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1);
