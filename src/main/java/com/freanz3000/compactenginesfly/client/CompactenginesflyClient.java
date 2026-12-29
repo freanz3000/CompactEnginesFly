@@ -31,12 +31,12 @@ public final class CompactenginesflyClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.SEAT_BIND_MENU.get(), SeatBindScreen::new);
         ClientSeatInput.register();
 
-        ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((level, blockEntity) -> {
+        ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
             if (blockEntity instanceof CompactEngineBlockEntity engine) {
                 ENGINES.add(engine);
             }
         });
-        ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((level, blockEntity) -> {
+        ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((blockEntity, level) -> {
             if (blockEntity instanceof CompactEngineBlockEntity engine) {
                 ENGINES.remove(engine);
                 EngineSoundManager.stopEngine(engine.getBlockPos());
