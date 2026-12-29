@@ -3,6 +3,8 @@ package com.freanz3000.compactenginesfly.block;
 import com.freanz3000.compactenginesfly.block.entity.RacingBucketSeatBlockEntity;
 import com.freanz3000.compactenginesfly.compat.AeronauticsCompat;
 import com.freanz3000.compactenginesfly.registry.ModBlockEntities;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.content.contraptions.actors.seat.SeatBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +22,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -29,16 +32,16 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import static net.minecraft.world.level.levelgen.structure.Structure.simpleCodec;
 
 public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
     public static final EnumProperty<Direction> FACING;
     private static final VoxelShape SHAPE;
 
-    public RacingBucketSeatBlock(Block.Properties properties) {
+    public RacingBucketSeatBlock(BlockBehaviour.Properties properties) {
         super(DyeColor.BLACK, properties);
         this.registerDefaultState((BlockState)this.defaultBlockState().setValue(FACING, Direction.NORTH));
     }
-
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
