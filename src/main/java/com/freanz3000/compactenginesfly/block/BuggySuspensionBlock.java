@@ -96,14 +96,14 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
             if (var9 instanceof BuggySuspensionBlockEntity) {
                 BuggySuspensionBlockEntity be = (BuggySuspensionBlockEntity)var9;
                 if (be.getWheel().isEmpty()) {
-                    if (!level.isClientSide) {
+                    if (!level.isClientSide()) {
                         be.setWheel(stack);
                         if (!player.getAbilities().instabuild) {
                             stack.shrink(1);
                         }
                     }
 
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.sidedSuccess(level.isClientSide());
                 }
             }
         }
@@ -117,7 +117,7 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
             if (var7 instanceof BuggySuspensionBlockEntity) {
                 BuggySuspensionBlockEntity be = (BuggySuspensionBlockEntity)var7;
                 if (!be.getWheel().isEmpty()) {
-                    if (!level.isClientSide) {
+                    if (!level.isClientSide()) {
                         ItemStack w = be.getWheel();
                         be.setWheel(ItemStack.EMPTY);
                         if (!player.getInventory().add(w)) {
@@ -125,7 +125,7 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
                         }
                     }
 
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.sidedSuccess(level.isClientSide());
                 }
             }
         }
