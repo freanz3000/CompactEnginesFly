@@ -3,6 +3,7 @@ package com.freanz3000.compactenginesfly.registry;
 import com.freanz3000.compactenginesfly.item.IntercoolerItem;
 import com.freanz3000.compactenginesfly.item.MechanicWrenchItem;
 import com.zurrtum.create.content.fluids.tank.FluidTankItem;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
@@ -22,7 +23,7 @@ public final class ModItems {
 
     private static RegistryEntry<Item> register(String name, Item item) {
         Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, name);
-        return new RegistryEntry<>(id, BuiltInRegistries.ITEM.register(id, item));
+        return new RegistryEntry<>(id, Registry.register(BuiltInRegistries.ITEM, id, item));
     }
     private ModItems() {}
 }
