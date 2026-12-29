@@ -4,7 +4,7 @@ import com.freanz3000.compactenginesfly.block.RacingBucketSeatBlock;
 import com.freanz3000.compactenginesfly.block.entity.RacingBucketSeatBlockEntity;
 import com.zurrtum.create.content.contraptions.actors.seat.SeatEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -18,7 +18,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 public record SeatInputPayload(BlockPos pos, int keys) implements CustomPacketPayload {
     public static final int FORWARD = 1, BACK = 2, LEFT = 4, RIGHT = 8, UP = 16;
     public static final Type<SeatInputPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("createcompactengines", "seat_input"));
-    public static final StreamCodec<FriendlyByteBuf, SeatInputPayload> CODEC =
+    public static final StreamCodec<RegistryFriendlyByteBuf, SeatInputPayload> CODEC =
         StreamCodec.composite(BlockPos.STREAM_CODEC, SeatInputPayload::pos,
             ByteBufCodecs.VAR_INT, SeatInputPayload::keys, SeatInputPayload::new);
 
