@@ -36,7 +36,7 @@ public final class CompactenginesflyClient implements ClientModInitializer {
                 ENGINES.add(engine);
             }
         });
-        ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((blockEntity, level) -> {
+        ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((level, blockEntity) -> {
             if (blockEntity instanceof CompactEngineBlockEntity engine) {
                 ENGINES.remove(engine);
                 EngineSoundManager.stopEngine(engine.getBlockPos());
