@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.BlockPos;
 import com.freanz3000.compactenginesfly.block.entity.CompactEngineBlockEntity;
 import com.freanz3000.compactenginesfly.block.entity.RacingBucketSeatBlockEntity;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.MenuType;
@@ -17,7 +18,7 @@ public final class ModMenus {
 
     private static <T extends net.minecraft.world.inventory.AbstractContainerMenu> RegistryEntry<MenuType<T>> register(String name, MenuType<T> type) {
         Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, name);
-        return new RegistryEntry<>(id, BuiltInRegistries.MENU.register(id, type));
+        return new RegistryEntry<>(id, Registry.register(BuiltInRegistries.MENU, id, type));
     }
     private ModMenus() {}
 }
