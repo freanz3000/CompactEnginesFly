@@ -16,9 +16,7 @@ public class EngineScreen extends AbstractContainerScreen<EngineMenu> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("createcompactengines", "textures/gui/engine.png");
 
     public EngineScreen(EngineMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        super(menu, inv, title, 176, 166);
         this.titleLabelX = 8;
         this.titleLabelY = 6;
         this.inventoryLabelX = 8;
