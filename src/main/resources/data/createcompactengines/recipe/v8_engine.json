@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "createcompactengines:v4_engine"
-    },
-    {
-      "item": "createcompactengines:v4_engine"
-    }
+    "createcompactengines:v4_engine",
+    "createcompactengines:v4_engine"
   ],
   "result": {
     "count": 1,
