@@ -26,9 +26,9 @@ public record SeatInputPayload(BlockPos pos, int keys) implements CustomPacketPa
     public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
     public static void register() {
-        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(TYPE, CODEC);
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(TYPE, CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TYPE, (payload, context) ->
-            context.server().execute(() -> handle(payload, context.player())));
+            handle(payload, context.player()));
     }
 
     private static void handle(SeatInputPayload payload, Player player) {
