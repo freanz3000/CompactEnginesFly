@@ -71,7 +71,7 @@ public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 BlockEntity var7 = level.getBlockEntity(pos);
                 if (var7 instanceof RacingBucketSeatBlockEntity) {
                     RacingBucketSeatBlockEntity be = (RacingBucketSeatBlockEntity)var7;
@@ -79,8 +79,8 @@ public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
                 }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        } else if (level.isClientSide) {
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        } else if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else if (isSeatOccupied(level, pos)) {
             return InteractionResult.PASS;
@@ -105,7 +105,7 @@ public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
     }
 
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return !level.isClientSide && type == ModBlockEntities.RACING_BUCKET_SEAT.get() ? (l, p, st, be) -> ((RacingBucketSeatBlockEntity)be).serverTick() : null;
+        return !level.isClientSide() && type == ModBlockEntities.RACING_BUCKET_SEAT.get() ? (l, p, st, be) -> ((RacingBucketSeatBlockEntity)be).serverTick() : null;
     }
 
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
