@@ -1,33 +1,20 @@
 package com.freanz3000.compactenginesfly.registry;
 
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.neoforged.neoforge.registries.DeferredHolder; //no neo
-import net.neoforged.neoforge.registries.DeferredRegister; //no neo
 
-public class ModSounds {
-    public static final DeferredRegister<SoundEvent> SOUNDS;
-    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_LOOP;
-    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_START;
-    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_STOP;
-    public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_IDLE;
-    public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_LOAD;
-    public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_START;
-    public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_STOP;
-
-    private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
-        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("createcompactengines", name)));
+public final class ModSounds {
+    public static final RegistryEntry<SoundEvent> ENGINE_LOOP = register("engine_loop");
+    public static final RegistryEntry<SoundEvent> ENGINE_START = register("engine_start");
+    public static final RegistryEntry<SoundEvent> ENGINE_STOP = register("engine_stop");
+    public static final RegistryEntry<SoundEvent> GENERATOR_IDLE = register("generator_idle");
+    public static final RegistryEntry<SoundEvent> GENERATOR_LOAD = register("generator_load");
+    public static final RegistryEntry<SoundEvent> GENERATOR_START = register("generator_start");
+    public static final RegistryEntry<SoundEvent> GENERATOR_STOP = register("generator_stop");
+    private static RegistryEntry<SoundEvent> register(String name) {
+        Identifier id = Identifier.fromNamespaceAndPath("createcompactengines", name);
+        return new RegistryEntry<>(id, BuiltInRegistries.SOUND_EVENT.register(id, SoundEvent.createVariableRangeEvent(id)));
     }
-
-    static {
-        SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, "createcompactengines");
-        ENGINE_LOOP = register("engine_loop");
-        ENGINE_START = register("engine_start");
-        ENGINE_STOP = register("engine_stop");
-        GENERATOR_IDLE = register("generator_idle");
-        GENERATOR_LOAD = register("generator_load");
-        GENERATOR_START = register("generator_start");
-        GENERATOR_STOP = register("generator_stop");
-    }
+    private ModSounds() {}
 }

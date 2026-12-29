@@ -1,8 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "createcompactengines:v4_engine",
-    "createcompactengines:v8_engine",
-    "createcompactengines:v16_engine"
-  ]
-}
