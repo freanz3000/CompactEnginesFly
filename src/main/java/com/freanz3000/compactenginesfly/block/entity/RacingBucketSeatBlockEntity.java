@@ -8,7 +8,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -127,7 +130,22 @@ public class RacingBucketSeatBlockEntity extends BlockEntity {
     public void openControlMenu(Player player) {
         if (player instanceof ServerPlayer sp) {
             BlockPos pos = this.worldPosition;
-            sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new SeatBindMenu(id, inv, this), Component.translatable("container.createcompactengines.seat_bind")), (buf) -> buf.writeBlockPos(pos));
+            sp.openMenu(new ExtendedMenuProvider() {
+                @Override
+                public AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
+                    return new SeatBindMenu(id, inv, RacingBucketSeatBlockEntity.this);
+                }
+
+                @Override
+                public Component getDisplayName() {
+                    return Component.translatable("container.createcompactengines.seat_bind");
+                }
+
+                @Override
+                public void writeScreenOpeningData(ServerPlayer player, RegistryFriendlyByteBuf buf) {
+                    buf.writeBlockPos(pos);
+                }
+            });
         }
 
     }
