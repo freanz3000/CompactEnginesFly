@@ -39,7 +39,7 @@ public class SeatBindScreen extends AbstractContainerScreen<SeatBindMenu> {
         for (int i = 0; i < KEYS.length; ++i) {
             int cx = this.leftPos + 14 + i * 30;
             graphics.fill(cx - 3, this.topPos + 20, cx + 19, this.topPos + 32, -12962254);
-            graphics.centeredText(this.font, KEYS[i], cx + 8, this.topPos + 22, 16765562);
+            graphics.text(this.font, KEYS[i], cx + 8 - this.font.width(KEYS[i]) / 2, this.topPos + 22, 16765562, false);
         }
     }
 
