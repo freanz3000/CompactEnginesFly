@@ -176,37 +176,34 @@ public EngineType getEngineType() {
 
     public void tick() {
         super.tick();
-        if (this.level != null) {
-            if (this.level.isClientSide()) {
-                EngineSoundManager.tickEngine(this);
-            } else {
-                boolean running = this.hasFuel() && this.isEngineRunning();
-                if (running) {
-                    float[] q = this.currentFuelQuality();
-                    float consumption = 0.25F * this.engineType.fuelMultiplier * q[1];
-                    if (this.hasIntercooler()) {
-                        consumption *= 0.7F;
-                    }
+        if (this.level == null || this.level.isClientSide()) {
+            return;
+        }
 
-                    this.currentFuelConsumption = consumption;
-                    this.fuelBuffer += consumption;
-                    int whole = (int)this.fuelBuffer;
-                    if (whole > 0) {
-                        this.fuelBuffer -= (float)whole;
-                        this.tank.extractAny(whole);
-                    }
-                } else {
-                    this.currentFuelConsumption = 0.0F;
-                }
-
-                if (running != this.wasRunning) {
-                    this.wasRunning = running;
-                    this.updateGeneratedRotation();
-                    this.sendData();
-                    this.setChanged();
-                }
-
+        boolean running = this.hasFuel() && this.isEngineRunning();
+        if (running) {
+            float[] quality = this.currentFuelQuality();
+            float consumption = BASE_FUEL_PER_TICK * this.engineType.fuelMultiplier * quality[1];
+            if (this.hasIntercooler()) {
+                consumption *= 0.7F;
             }
+
+            this.currentFuelConsumption = consumption;
+            this.fuelBuffer += consumption;
+            int whole = (int) this.fuelBuffer;
+            if (whole > 0) {
+                this.fuelBuffer -= whole;
+                this.tank.extractAny(whole);
+            }
+        } else {
+            this.currentFuelConsumption = 0.0F;
+        }
+
+        if (running != this.wasRunning) {
+            this.wasRunning = running;
+            this.updateGeneratedRotation();
+            this.sendData();
+            this.setChanged();
         }
     }
 
