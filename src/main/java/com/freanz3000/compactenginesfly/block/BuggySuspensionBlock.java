@@ -6,6 +6,7 @@ import com.zurrtum.create.content.kinetics.base.KineticBlock;
 import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -13,7 +14,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult; // non-existent
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty; // non-existent
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -37,7 +37,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspensionBlockEntity> {
-    public static final DirectionProperty FACING;
+    public static final EnumProperty<Direction> FACING;
     private static final VoxelShape SHAPE_BASE;
     private static final VoxelShape WHEEL_NORTH;
     private static final VoxelShape WHEEL_SOUTH;
@@ -90,25 +90,25 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
         }
     }
 
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (isWheel(stack)) {
             BlockEntity var9 = level.getBlockEntity(pos);
             if (var9 instanceof BuggySuspensionBlockEntity) {
                 BuggySuspensionBlockEntity be = (BuggySuspensionBlockEntity)var9;
                 if (be.getWheel().isEmpty()) {
-                    if (!level.isClientSide) {
+                    if (!level.isClientSide()) {
                         be.setWheel(stack);
                         if (!player.getAbilities().instabuild) {
                             stack.shrink(1);
                         }
                     }
 
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.sidedSuccess(level.isClientSide());
                 }
             }
         }
 
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
@@ -117,7 +117,7 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
             if (var7 instanceof BuggySuspensionBlockEntity) {
                 BuggySuspensionBlockEntity be = (BuggySuspensionBlockEntity)var7;
                 if (!be.getWheel().isEmpty()) {
-                    if (!level.isClientSide) {
+                    if (!level.isClientSide()) {
                         ItemStack w = be.getWheel();
                         be.setWheel(ItemStack.EMPTY);
                         if (!player.getInventory().add(w)) {
@@ -125,7 +125,7 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
                         }
                     }
 
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.sidedSuccess(level.isClientSide());
                 }
             }
         }
@@ -133,18 +133,13 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
         return InteractionResult.PASS;
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide) {
-            BlockEntity var7 = level.getBlockEntity(pos);
-            if (var7 instanceof BuggySuspensionBlockEntity) {
-                BuggySuspensionBlockEntity be = (BuggySuspensionBlockEntity)var7;
-                if (!be.getWheel().isEmpty()) {
-                    Containers.dropItemStack(level, (double)pos.getX() + (double)0.5F, (double)pos.getY() + (double)0.5F, (double)pos.getZ() + (double)0.5F, be.getWheel());
-                }
-            }
+    @Override
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof BuggySuspensionBlockEntity be && !be.getWheel().isEmpty()) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, be.getWheel());
         }
-
-        super.onRemove(state, level, pos, newState, movedByPiston); // onRemove fucked
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     public static BlockPos hubBlockPos(BlockPos mount, Direction facing) {

@@ -3,7 +3,7 @@ package com.freanz3000.compactenginesfly.menu;
 import com.freanz3000.compactenginesfly.block.entity.CompactEngineBlockEntity;
 import com.freanz3000.compactenginesfly.registry.ModItems;
 import com.freanz3000.compactenginesfly.registry.ModMenus;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -12,15 +12,15 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.SlotItemHandler; //no neoforge
+
 
 public class EngineMenu extends AbstractContainerMenu {
     public static final int DATA_COUNT = 6;
     private final CompactEngineBlockEntity blockEntity;
     private final ContainerData data;
 
-    public EngineMenu(int id, Inventory inv, FriendlyByteBuf buf) {
-        this(id, inv, (CompactEngineBlockEntity)inv.player.level().getBlockEntity(buf.readBlockPos()));
+    public EngineMenu(int id, Inventory inv, BlockPos pos) {
+        this(id, inv, (CompactEngineBlockEntity) inv.player.level().getBlockEntity(pos));
     }
 
     public EngineMenu(int id, Inventory inv, final CompactEngineBlockEntity be) {
@@ -31,7 +31,7 @@ public class EngineMenu extends AbstractContainerMenu {
                 int var10000;
                 switch (index) {
                     case 0 -> var10000 = be.getFuelAmount();
-                    case 1 -> var10000 = be.getTank().getCapacity();
+                    case 1 -> var10000 = be.getTank().getMaxAmountPerStack();
                     case 2 -> var10000 = Math.round(be.calculateAddedStressCapacity() * 10.0F);
                     case 3 -> var10000 = Math.round(be.getGeneratedSpeed() * 10.0F);
                     case 4 -> var10000 = Math.round(be.getCurrentFuelConsumption() * 100.0F);
@@ -49,7 +49,7 @@ public class EngineMenu extends AbstractContainerMenu {
                 return 6;
             }
         };
-        this.addSlot(new SlotItemHandler(be.getUpgradeSlot(), 0, 80, 36) {
+        this.addSlot(new Slot(be.getUpgradeSlot(), 0, 80, 36) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.is((Item)ModItems.INTERCOOLER.get());
             }

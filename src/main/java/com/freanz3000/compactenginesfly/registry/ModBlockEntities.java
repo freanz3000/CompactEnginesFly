@@ -1,29 +1,26 @@
 package com.freanz3000.compactenginesfly.registry;
 
-import com.freanz3000.compactenginesfly.block.entity.BrassFluidTankBlockEntity;
-import com.freanz3000.compactenginesfly.block.entity.BuggySuspensionBlockEntity;
-import com.freanz3000.compactenginesfly.block.entity.CompactEngineBlockEntity;
-import com.freanz3000.compactenginesfly.block.entity.RacingBucketSeatBlockEntity;
-import com.mojang.datafixers.types.Type;
+import com.freanz3000.compactenginesfly.block.entity.*;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.BlockEntityType.Builder; // no Builder
-import net.neoforged.neoforge.registries.DeferredHolder; //no neo
-import net.neoforged.neoforge.registries.DeferredRegister; //no neo
 
-public class ModBlockEntities {
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES;
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CompactEngineBlockEntity>> COMPACT_ENGINE;
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BrassFluidTankBlockEntity>> BRASS_FLUID_TANK;
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BuggySuspensionBlockEntity>> BUGGY_SUSPENSION;
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RacingBucketSeatBlockEntity>> RACING_BUCKET_SEAT;
+public final class ModBlockEntities {
+    private static final String MOD_ID = "createcompactengines";
+    public static final RegistryEntry<BlockEntityType<CompactEngineBlockEntity>> COMPACT_ENGINE = register("compact_engine",
+        BlockEntityType.Builder.of(CompactEngineBlockEntity::new, new Block[]{ModBlocks.V4_ENGINE.get(), ModBlocks.V8_ENGINE.get(), ModBlocks.V16_ENGINE.get()}).build());
+    public static final RegistryEntry<BlockEntityType<BrassFluidTankBlockEntity>> BRASS_FLUID_TANK = register("brass_fluid_tank",
+        BlockEntityType.Builder.of(BrassFluidTankBlockEntity::new, ModBlocks.BRASS_FLUID_TANK.get()).build());
+    public static final RegistryEntry<BlockEntityType<BuggySuspensionBlockEntity>> BUGGY_SUSPENSION = register("buggy_suspension",
+        BlockEntityType.Builder.of(BuggySuspensionBlockEntity::new, ModBlocks.BUGGY_SUSPENSION.get()).build());
+    public static final RegistryEntry<BlockEntityType<RacingBucketSeatBlockEntity>> RACING_BUCKET_SEAT = register("racing_bucket_seat",
+        BlockEntityType.Builder.of(RacingBucketSeatBlockEntity::new, ModBlocks.RACING_BUCKET_SEAT.get()).build());
 
-    static {
-        BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "createcompactengines");
-        COMPACT_ENGINE = BLOCK_ENTITIES.register("compact_engine", () -> Builder.of(CompactEngineBlockEntity::new, new Block[]{(Block)ModBlocks.V4_ENGINE.get(), (Block)ModBlocks.V8_ENGINE.get(), (Block)ModBlocks.V16_ENGINE.get()}).build((Type)null));
-        BRASS_FLUID_TANK = BLOCK_ENTITIES.register("brass_fluid_tank", () -> Builder.of(BrassFluidTankBlockEntity::new, new Block[]{(Block)ModBlocks.BRASS_FLUID_TANK.get()}).build((Type)null));
-        BUGGY_SUSPENSION = BLOCK_ENTITIES.register("buggy_suspension", () -> Builder.of(BuggySuspensionBlockEntity::new, new Block[]{(Block)ModBlocks.BUGGY_SUSPENSION.get()}).build((Type)null));
-        RACING_BUCKET_SEAT = BLOCK_ENTITIES.register("racing_bucket_seat", () -> Builder.of(RacingBucketSeatBlockEntity::new, new Block[]{(Block)ModBlocks.RACING_BUCKET_SEAT.get()}).build((Type)null));
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity> RegistryEntry<BlockEntityType<T>> register(String name, BlockEntityType<T> type) {
+        Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, name);
+        return new RegistryEntry<>(id, BuiltInRegistries.BLOCK_ENTITY_TYPE.register(id, type));
     }
+    private ModBlockEntities() {}
 }

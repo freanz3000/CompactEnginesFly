@@ -6,11 +6,12 @@ import com.zurrtum.create.content.contraptions.actors.seat.SeatBlock;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,7 +50,7 @@ public class RacingBucketSeatBlockEntity extends BlockEntity {
     }
 
     private void updateLinks() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             for(int i = 0; i < 5; ++i) {
                 if (this.links[i] == null) {
                     this.links[i] = SeatLinkTransmitter.create(this.level, this.worldPosition, this.freq[i * 2], this.freq[i * 2 + 1]);
@@ -129,28 +130,41 @@ public class RacingBucketSeatBlockEntity extends BlockEntity {
     public void openControlMenu(Player player) {
         if (player instanceof ServerPlayer sp) {
             BlockPos pos = this.worldPosition;
-            sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new SeatBindMenu(id, inv, this), Component.translatable("container.createcompactengines.seat_bind")), (buf) -> buf.writeBlockPos(pos));
+            sp.openMenu(new ExtendedMenuProvider() {
+                @Override
+                public AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
+                    return new SeatBindMenu(id, inv, RacingBucketSeatBlockEntity.this);
+                }
+
+                @Override
+                public Component getDisplayName() {
+                    return Component.translatable("container.createcompactengines.seat_bind");
+                }
+
+                @Override
+                public void writeScreenOpeningData(ServerPlayer player, RegistryFriendlyByteBuf buf) {
+                    buf.writeBlockPos(pos);
+                }
+            });
         }
 
     }
 
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-
-        for(int i = 0; i < this.freq.length; ++i) {
+    @Override
+    protected void saveAdditional(ValueOutput view) {
+        super.saveAdditional(view);
+        for (int i = 0; i < this.freq.length; ++i) {
             if (!this.freq[i].isEmpty()) {
-                tag.put("Freq" + i, this.freq[i].save(registries));
+                view.store("Freq" + i, ItemStack.CODEC, this.freq[i]);
             }
         }
-
     }
 
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-
-        for(int i = 0; i < this.freq.length; ++i) {
-            this.freq[i] = tag.contains("Freq" + i) ? ItemStack.parseOptional(registries, tag.getCompound("Freq" + i)) : ItemStack.EMPTY;
+    @Override
+    protected void loadAdditional(ValueInput view) {
+        super.loadAdditional(view);
+        for (int i = 0; i < this.freq.length; ++i) {
+            this.freq[i] = view.read("Freq" + i, ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }
-
     }
 }

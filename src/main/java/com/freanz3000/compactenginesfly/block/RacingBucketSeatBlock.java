@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult; //wrong, again
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +24,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty; //also wrong
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -35,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
     public static final MapCodec<RacingBucketSeatBlock> CODEC = simpleCodec((p) -> new RacingBucketSeatBlock(p));
-    public static final DirectionProperty FACING;
+    public static final EnumProperty<Direction> FACING;
     private static final VoxelShape SHAPE;
 
     public RacingBucketSeatBlock(BlockBehaviour.Properties properties) {
@@ -65,13 +63,13 @@ public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
         return SHAPE;
     }
 
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        return InteractionResult.PASS;
     }
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 BlockEntity var7 = level.getBlockEntity(pos);
                 if (var7 instanceof RacingBucketSeatBlockEntity) {
                     RacingBucketSeatBlockEntity be = (RacingBucketSeatBlockEntity)var7;
@@ -79,8 +77,8 @@ public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
                 }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        } else if (level.isClientSide) {
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        } else if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else if (isSeatOccupied(level, pos)) {
             return InteractionResult.PASS;
@@ -105,7 +103,7 @@ public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
     }
 
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return !level.isClientSide && type == ModBlockEntities.RACING_BUCKET_SEAT.get() ? (l, p, st, be) -> ((RacingBucketSeatBlockEntity)be).serverTick() : null;
+        return !level.isClientSide() && type == ModBlockEntities.RACING_BUCKET_SEAT.get() ? (l, p, st, be) -> ((RacingBucketSeatBlockEntity)be).serverTick() : null;
     }
 
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

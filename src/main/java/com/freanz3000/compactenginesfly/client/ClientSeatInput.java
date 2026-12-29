@@ -3,75 +3,51 @@ package com.freanz3000.compactenginesfly.client;
 import com.freanz3000.compactenginesfly.block.RacingBucketSeatBlock;
 import com.freanz3000.compactenginesfly.network.SeatInputPayload;
 import com.zurrtum.create.content.contraptions.actors.seat.SeatEntity;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.api.distmarker.Dist; //no neo
-import net.neoforged.bus.api.SubscribeEvent; //no neo
-import net.neoforged.fml.common.EventBusSubscriber; //no neo
-import net.neoforged.neoforge.client.event.ClientTickEvent; //no neo
-import net.neoforged.neoforge.network.PacketDistributor; //no neo
 
-@EventBusSubscriber(
-        modid = "createcompactengines",
-        value = {Dist.CLIENT}
-)
-public class ClientSeatInput {
-    private static BlockPos lastPos = null;
-    private static int lastKeys = 0;
+public final class ClientSeatInput {
+    private static BlockPos lastPos;
+    private static int lastKeys;
 
-    @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.level != null) {
-            BlockPos seatPos = null;
-            int keys = 0;
-            Entity var5 = mc.player.getVehicle();
-            if (var5 instanceof SeatEntity) {
-                SeatEntity seat = (SeatEntity)var5;
-                if (mc.level.getBlockState(seat.blockPosition()).getBlock() instanceof RacingBucketSeatBlock && mc.screen == null) { //.screen fucked
-                    seatPos = seat.blockPosition();
-                    Options o = mc.options;
-                    if (o.keyUp.isDown()) {
-                        keys |= 1;
-                    }
+    public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(ClientSeatInput::tick);
+    }
 
-                    if (o.keyDown.isDown()) {
-                        keys |= 2;
-                    }
+    private static void tick(Minecraft mc) {
+        if (mc.player == null || mc.level == null) return;
 
-                    if (o.keyLeft.isDown()) {
-                        keys |= 4;
-                    }
+        BlockPos seatPos = null;
+        int keys = 0;
+        Entity vehicle = mc.player.getVehicle();
+        if (vehicle instanceof SeatEntity seat
+                && mc.level.getBlockState(seat.blockPosition()).getBlock() instanceof RacingBucketSeatBlock
+                && mc.gui.screen() == null) {
+            seatPos = seat.blockPosition();
+            if (mc.options.keyUp.isDown()) keys |= SeatInputPayload.FORWARD;
+            if (mc.options.keyDown.isDown()) keys |= SeatInputPayload.BACK;
+            if (mc.options.keyLeft.isDown()) keys |= SeatInputPayload.LEFT;
+            if (mc.options.keyRight.isDown()) keys |= SeatInputPayload.RIGHT;
+            if (mc.options.keyJump.isDown()) keys |= SeatInputPayload.UP;
+        }
 
-                    if (o.keyRight.isDown()) {
-                        keys |= 8;
-                    }
-
-                    if (o.keyJump.isDown()) {
-                        keys |= 16;
-                    }
-                }
+        if (seatPos != null) {
+            if (!seatPos.equals(lastPos) || keys != lastKeys) {
+                if (lastPos != null && !seatPos.equals(lastPos))
+                    ClientPlayNetworking.send(new SeatInputPayload(lastPos, 0));
+                ClientPlayNetworking.send(new SeatInputPayload(seatPos, keys));
+                lastPos = seatPos;
+                lastKeys = keys;
             }
-
-            if (seatPos != null) {
-                if (!seatPos.equals(lastPos) || keys != lastKeys) {
-                    if (lastPos != null && !seatPos.equals(lastPos)) {
-                        PacketDistributor.sendToServer(new SeatInputPayload(lastPos, 0), new CustomPacketPayload[0]);
-                    }
-
-                    PacketDistributor.sendToServer(new SeatInputPayload(seatPos, keys), new CustomPacketPayload[0]);
-                    lastPos = seatPos;
-                    lastKeys = keys;
-                }
-            } else if (lastPos != null) {
-                PacketDistributor.sendToServer(new SeatInputPayload(lastPos, 0), new CustomPacketPayload[0]);
-                lastPos = null;
-                lastKeys = 0;
-            }
-
+        } else if (lastPos != null) {
+            ClientPlayNetworking.send(new SeatInputPayload(lastPos, 0));
+            lastPos = null;
+            lastKeys = 0;
         }
     }
+
+    private ClientSeatInput() {}
 }

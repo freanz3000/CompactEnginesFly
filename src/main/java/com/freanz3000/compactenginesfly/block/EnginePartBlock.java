@@ -4,8 +4,9 @@ import com.freanz3000.compactenginesfly.block.entity.CompactEngineBlockEntity;
 import com.freanz3000.compactenginesfly.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult; //wrong
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties; //unused somehow
-import net.minecraft.world.level.block.state.properties.DirectionProperty; //wrong
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
  // isClientSide is often broken.
 public class EnginePartBlock extends Block {
-    public static final DirectionProperty FACING;
+    public static final EnumProperty<Direction> FACING;
     public static final IntegerProperty DEPTH;
     public static final IntegerProperty SIDE;
     public static final EnumProperty<EngineType> ENGINE;
@@ -49,9 +49,9 @@ public class EnginePartBlock extends Block {
         return EngineStructure.masterOf(pos, (Direction)state.getValue(FACING), (Integer)state.getValue(DEPTH), (Integer)state.getValue(SIDE));
     }
 
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.is((Item)ModItems.MECHANIC_WRENCH.get())) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 BlockEntity var9 = level.getBlockEntity(masterPos(pos, state));
                 if (var9 instanceof CompactEngineBlockEntity) {
                     CompactEngineBlockEntity be = (CompactEngineBlockEntity)var9;
@@ -59,14 +59,14 @@ public class EnginePartBlock extends Block {
                 }
             }
 
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.sidedSuccess(level.isClientSide());
         } else {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
     }
 
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.isCreative()) {
+        if (!level.isClientSide() && player.isCreative()) {
             BlockPos m = masterPos(pos, state);
             BlockState ms = level.getBlockState(m);
             if (ms.getBlock() instanceof CompactEngineBlock && ms.getValue(CompactEngineBlock.FACING) == state.getValue(FACING)) {
@@ -77,16 +77,15 @@ public class EnginePartBlock extends Block {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide) {
-            BlockPos m = masterPos(pos, state);
-            BlockState ms = level.getBlockState(m);
-            if (ms.getBlock() instanceof CompactEngineBlock && ms.getValue(CompactEngineBlock.FACING) == state.getValue(FACING)) {
-                level.destroyBlock(m, true);
-            }
+    @Override
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        BlockPos master = masterPos(pos, state);
+        BlockState masterState = level.getBlockState(master);
+        if (masterState.getBlock() instanceof CompactEngineBlock
+            && masterState.getValue(CompactEngineBlock.FACING) == state.getValue(FACING)) {
+            level.destroyBlock(master, true);
         }
-
-        super.onRemove(state, level, pos, newState, isMoving); // no onRemove
+        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
     }
 
     static {

@@ -1,39 +1,26 @@
 package com.freanz3000.compactenginesfly;
 
+import com.freanz3000.compactenginesfly.registry.*;
 import com.freanz3000.compactenginesfly.network.SeatInputPayload;
-import com.freanz3000.compactenginesfly.registry.ModBlockEntities;
-import com.freanz3000.compactenginesfly.registry.ModBlocks;
-import com.freanz3000.compactenginesfly.registry.ModCapabilities;
-import com.freanz3000.compactenginesfly.registry.ModCreativeTabs;
-import com.freanz3000.compactenginesfly.registry.ModItems;
-import com.freanz3000.compactenginesfly.registry.ModMenus;
-import com.freanz3000.compactenginesfly.registry.ModSounds;
-import com.mojang.logging.LogUtils;
-import net.neoforged.bus.api.IEventBus; //no neo
-import net.neoforged.fml.ModContainer; //no neo
-import net.neoforged.fml.common.Mod; //no neo
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent; //no neo
+import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Mod("createcompactengines")
-public class CompactEnginesFly {
+public final class CompactEnginesFly implements ModInitializer {
     public static final String MODID = "createcompactengines";
-    public static final Logger LOGGER = LogUtils.getLogger();
+    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
-    public CompactEnginesFly(IEventBus modEventBus, ModContainer modContainer) {
-        ModBlocks.BLOCKS.register(modEventBus);
-        ModItems.ITEMS.register(modEventBus);
-        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
-        ModMenus.MENUS.register(modEventBus);
-        ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
-        ModSounds.SOUNDS.register(modEventBus);
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(ModCapabilities::register);
-        modEventBus.addListener((e) -> e.registrar("1").playToServer(SeatInputPayload.TYPE, SeatInputPayload.CODEC, SeatInputPayload::handle));
-        LOGGER.info("Create Compact Engines initialized");
-    }
-
-    private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> LOGGER.info("Create Compact Engines common setup complete"));
+    @Override
+    public void onInitialize() {
+        // Referencing the registry classes runs their static registration code in dependency order.
+        ModBlocks.V4_ENGINE.get();
+        ModItems.V4_ENGINE.get();
+        ModBlockEntities.COMPACT_ENGINE.get();
+        ModMenus.ENGINE_MENU.get();
+        ModCreativeTabs.MAIN_TAB.get();
+        ModSounds.ENGINE_LOOP.get();
+        ModCapabilities.register();
+        SeatInputPayload.register();
+        LOGGER.info("Create Compact Engines (Fabric) initialized");
     }
 }

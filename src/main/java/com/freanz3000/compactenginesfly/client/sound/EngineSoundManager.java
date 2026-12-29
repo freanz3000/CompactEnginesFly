@@ -9,10 +9,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.neoforged.api.distmarker.Dist; //no neoforge
-import net.neoforged.api.distmarker.OnlyIn; // no neoforge
 
-@OnlyIn(Dist.CLIENT)
+
 public final class EngineSoundManager {
     private static final Map<BlockPos, EngineSoundInstance> ACTIVE = new HashMap();
 
@@ -20,7 +18,7 @@ public final class EngineSoundManager {
     }
 
     public static void tickEngine(CompactEngineBlockEntity be) {
-        if (be.getLevel() != null && be.getLevel().isClientSide) {
+        if (be.getLevel() != null && be.getLevel().isClientSide()) {
             BlockPos pos = be.getBlockPos();
             boolean shouldPlay = Math.abs(be.getGeneratedSpeed()) > 0.01F && be.getFuelAmount() > 0;
             EngineSoundInstance existing = (EngineSoundInstance)ACTIVE.get(pos);
@@ -37,6 +35,13 @@ public final class EngineSoundManager {
                 playOneShot(be, (SoundEvent)ModSounds.GENERATOR_STOP.get(), 0.6F); //.get fucked
             }
 
+        }
+    }
+
+    public static void stopEngine(BlockPos pos) {
+        EngineSoundInstance sound = ACTIVE.remove(pos);
+        if (sound != null) {
+            sound.stopSound();
         }
     }
 

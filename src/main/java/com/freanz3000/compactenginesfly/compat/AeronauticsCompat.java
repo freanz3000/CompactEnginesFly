@@ -6,19 +6,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.fml.ModList; // no neoforge lol
+import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class AeronauticsCompat {
     private static final Logger LOGGER = LoggerFactory.getLogger("CreateCompactEngines/AeronauticsCompat");
-    public static final boolean LOADED = ModList.get().isLoaded("createaeronautics") || ModList.get().isLoaded("simulated") || ModList.get().isLoaded("create_aeronautics");
+    public static final boolean LOADED = FabricLoader.getInstance().isModLoaded("createaeronautics") || FabricLoader.getInstance().isModLoaded("simulated") || FabricLoader.getInstance().isModLoaded("create_aeronautics");
 
     private AeronauticsCompat() {
     }
 
     public static void tryClaimControl(Player player, BlockPos seatPos, Level level) {
-        if (LOADED && !level.isClientSide) {
+        if (LOADED && !level.isClientSide()) {
             try {
                 if (tryActivateNearbyTypewriter(player, seatPos, level)) {
                     LOGGER.debug("Activated nearby Linked Typewriter for player {}", player.getName().getString());

@@ -2,17 +2,19 @@ package com.freanz3000.compactenginesfly.block.entity;
 
 import com.freanz3000.compactenginesfly.block.CompactEngineBlock;
 import com.freanz3000.compactenginesfly.block.EngineType;
-import com.freanz3000.compactenginesfly.client.sound.EngineSoundManager;
 import com.freanz3000.compactenginesfly.menu.EngineMenu;
 import com.freanz3000.compactenginesfly.registry.ModBlockEntities;
 import com.freanz3000.compactenginesfly.registry.ModItems;
 import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
-import com.zurrtum.create.foundation.fluid.SmartFluidTank; //wrong again
-import java.util.function.Consumer;
+import com.zurrtum.create.foundation.fluid.FluidTank;
+import com.zurrtum.create.infrastructure.fluids.FluidInventory;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import com.zurrtum.create.infrastructure.fluids.SidedFluidInventory;
+import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,16 +28,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack; //no neoforge
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;//no neoforge
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;//no neoforge
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;//no neoforge
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
-public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity implements MenuProvider {
+public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity implements ExtendedMenuProvider {
     private final EngineType engineType;
-    private final SmartFluidTank tank;
+    private final FuelTank tank;
     private final ItemStackHandler upgradeSlot;
     private float currentFuelConsumption;
     private float fuelBuffer;
@@ -52,11 +49,8 @@ public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity imple
     public CompactEngineBlockEntity(BlockPos pos, BlockState state, EngineType type) {
         super((BlockEntityType)ModBlockEntities.COMPACT_ENGINE.get(), pos, state);
         this.upgradeSlot = new ItemStackHandler(1) {
-            public boolean isItemValid(int slot, ItemStack stack) {
-                return stack.is((Item)ModItems.INTERCOOLER.get());
-            }
-
-            protected void onContentsChanged(int slot) {
+            @Override
+            public void setChanged() {
                 CompactEngineBlockEntity.this.setChanged();
                 CompactEngineBlockEntity.this.updateGeneratedRotation();
                 CompactEngineBlockEntity.this.sendData();
@@ -67,19 +61,10 @@ public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity imple
         this.hasIntercooler = false;
         this.wasRunning = false;
         this.engineType = type;
-        this.tank = new SmartFluidTank(type.tankCapacity, this::onFluidChanged) {
-            public boolean isFluidValid(FluidStack stack) {
-                return !this.isEmpty() && !FluidStack.isSameFluidSameComponents(this.getFluid(), stack) ? false : CompactEngineBlockEntity.this.isValidFuel(stack);
-            }
-        };
+        this.tank = new FuelTank(type.tankCapacity);
     }
 
-    private void onFluidChanged(FluidStack stack) {
-        this.setChanged();
-        this.sendData();
-    }
-
-    public EngineType getEngineType() {
+public EngineType getEngineType() {
         return this.engineType;
     }
 
@@ -92,7 +77,7 @@ public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity imple
     }
 
     public boolean hasIntercooler() {
-        ItemStack stack = this.upgradeSlot.getStackInSlot(0);
+        ItemStack stack = this.upgradeSlot.getItem(0);
         return !stack.isEmpty() && stack.is((Item)ModItems.INTERCOOLER.get());
     }
 
@@ -101,7 +86,7 @@ public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity imple
     }
 
     public int getFuelAmount() {
-        return this.tank.getFluidAmount();
+        return this.tank.getFluid().getAmount();
     }
 
     public FluidStack getFuel() {
@@ -191,37 +176,34 @@ public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity imple
 
     public void tick() {
         super.tick();
-        if (this.level != null) {
-            if (this.level.isClientSide) {
-                EngineSoundManager.tickEngine(this);
-            } else {
-                boolean running = this.hasFuel() && this.isEngineRunning();
-                if (running) {
-                    float[] q = this.currentFuelQuality();
-                    float consumption = 0.25F * this.engineType.fuelMultiplier * q[1];
-                    if (this.hasIntercooler()) {
-                        consumption *= 0.7F;
-                    }
+        if (this.level == null || this.level.isClientSide()) {
+            return;
+        }
 
-                    this.currentFuelConsumption = consumption;
-                    this.fuelBuffer += consumption;
-                    int whole = (int)this.fuelBuffer;
-                    if (whole > 0) {
-                        this.fuelBuffer -= (float)whole;
-                        this.tank.drain(whole, FluidAction.EXECUTE);
-                    }
-                } else {
-                    this.currentFuelConsumption = 0.0F;
-                }
-
-                if (running != this.wasRunning) {
-                    this.wasRunning = running;
-                    this.updateGeneratedRotation();
-                    this.sendData();
-                    this.setChanged();
-                }
-
+        boolean running = this.hasFuel() && this.isEngineRunning();
+        if (running) {
+            float[] quality = this.currentFuelQuality();
+            float consumption = BASE_FUEL_PER_TICK * this.engineType.fuelMultiplier * quality[1];
+            if (this.hasIntercooler()) {
+                consumption *= 0.7F;
             }
+
+            this.currentFuelConsumption = consumption;
+            this.fuelBuffer += consumption;
+            int whole = (int) this.fuelBuffer;
+            if (whole > 0) {
+                this.fuelBuffer -= whole;
+                this.tank.extractAny(whole);
+            }
+        } else {
+            this.currentFuelConsumption = 0.0F;
+        }
+
+        if (running != this.wasRunning) {
+            this.wasRunning = running;
+            this.updateGeneratedRotation();
+            this.sendData();
+            this.setChanged();
         }
     }
 
@@ -245,31 +227,38 @@ public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity imple
 
     public void openMenu(Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(this, (buf) -> buf.writeBlockPos(this.worldPosition));
+            serverPlayer.openMenu(this);
         }
 
     }
 
     public void dropContents() {
-        ItemStack upgrade = this.upgradeSlot.getStackInSlot(0);
+        ItemStack upgrade = this.upgradeSlot.getItem(0);
         if (!upgrade.isEmpty() && this.level != null) {
             this.level.addFreshEntity(new ItemEntity(this.level, (double)this.worldPosition.getX() + (double)0.5F, (double)this.worldPosition.getY() + (double)0.5F, (double)this.worldPosition.getZ() + (double)0.5F, upgrade.copy()));
-            this.upgradeSlot.setStackInSlot(0, ItemStack.EMPTY);
+            this.upgradeSlot.setItem(0, ItemStack.EMPTY);
         }
 
     }
 
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
-        tag.put("Tank", this.tank.writeToNBT(registries, new CompoundTag()));
-        tag.put("Upgrade", this.upgradeSlot.serializeNBT(registries));
+    @Override
+    protected void write(ValueOutput view, boolean clientPacket) {
+        super.write(view, clientPacket);
+        this.tank.write(view.child("Tank"));
+        this.upgradeSlot.write(view.child("Upgrade"));
     }
 
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        this.tank.readFromNBT(registries, tag.getCompound("Tank"));
-        this.upgradeSlot.deserializeNBT(registries, tag.getCompound("Upgrade"));
+    @Override
+    protected void read(ValueInput view, boolean clientPacket) {
+        super.read(view, clientPacket);
+        this.tank.read(view.childOrEmpty("Tank"));
+        this.upgradeSlot.read(view.childOrEmpty("Upgrade"));
         this.hasIntercooler = this.hasIntercooler();
+    }
+
+    @Override
+    public void writeScreenOpeningData(ServerPlayer player, RegistryFriendlyByteBuf buf) {
+        buf.writeBlockPos(this.worldPosition);
     }
 
     public Component getDisplayName() {
@@ -280,17 +269,53 @@ public class CompactEngineBlockEntity extends GeneratingKineticBlockEntity imple
         return new EngineMenu(id, inv, this);
     }
 
-    public IFluidHandler getFluidHandler(@Nullable Direction side) {
-        if (side == null) {
-            return this.tank;
-        } else {
-            BlockState state = this.getBlockState();
-            if (!(state.getBlock() instanceof CompactEngineBlock)) {
-                return this.tank;
-            } else {
-                Direction facing = (Direction)state.getValue(CompactEngineBlock.FACING);
-                return side != facing.getClockWise() && side != facing.getCounterClockWise() ? null : this.tank;
+    public FluidInventory getFluidInventory(@Nullable Direction side) {
+        return this.tank;
+    }
+
+    private class FuelTank extends FluidTank implements SidedFluidInventory {
+        private final int[] slots = new int[]{0};
+        private final int[] noSlots = new int[0];
+
+        private FuelTank(int capacity) {
+            super(capacity);
+        }
+
+        private boolean isAccessible(@Nullable Direction side) {
+            if (side == null || !(getBlockState().getBlock() instanceof CompactEngineBlock)) {
+                return true;
             }
+            Direction facing = getBlockState().getValue(CompactEngineBlock.FACING);
+            return side == facing.getClockWise() || side == facing.getCounterClockWise();
+        }
+
+        @Override
+        public int[] getAvailableSlots(@Nullable Direction side) {
+            return isAccessible(side) ? slots : noSlots;
+        }
+
+        @Override
+        public boolean canInsert(int slot, FluidStack stack, @Nullable Direction side) {
+            return slot == 0 && isAccessible(side) && isValid(slot, stack);
+        }
+
+        @Override
+        public boolean canExtract(int slot, FluidStack stack, @Nullable Direction side) {
+            return slot == 0 && isAccessible(side);
+        }
+
+        @Override
+        public boolean isValid(int slot, FluidStack stack) {
+            return slot == 0 && isValidFuel(stack)
+                && (getFluid().isEmpty() || matches(getFluid(), stack));
+        }
+
+        @Override
+        public void markDirty() {
+            CompactEngineBlockEntity.this.setChanged();
+            CompactEngineBlockEntity.this.updateGeneratedRotation();
+            CompactEngineBlockEntity.this.sendData();
         }
     }
+
 }
