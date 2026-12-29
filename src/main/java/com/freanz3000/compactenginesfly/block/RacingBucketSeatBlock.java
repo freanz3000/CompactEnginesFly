@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
-    public static final MapCodec<RacingBucketSeatBlock> CODEC = BlockBehaviour.simpleCodec(RacingBucketSeatBlock::new);
+    public static final MapCodec<RacingBucketSeatBlock> CODEC = simpleCodec(RacingBucketSeatBlock::new);
     public static final EnumProperty<Direction> FACING;
     private static final VoxelShape SHAPE;
 
