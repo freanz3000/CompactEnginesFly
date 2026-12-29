@@ -38,9 +38,9 @@ public class CompactEngineRenderer extends KineticBlockEntityRenderer<CompactEng
         Direction facing = be.getBlockState().getValue(CompactEngineBlock.FACING);
         float angle = KineticBlockEntityRenderer.getDegreesWithoutBeOffset(facing.getAxis(), be, state, level);
         PartialModel shaftModel = AllPartialModels.SHAFT_HALF;
-        SuperByteBuffer shaft = CachedBuffers.partialFacing(shaftModel, state.blockState, facing);
+        SuperByteBuffer shaft = CachedBuffers.partialFacing(shaftModel, be.getBlockState(), facing);
         if (shaft == null) {
-            shaft = CachedBuffers.partial(AllPartialModels.SHAFT, state.blockState);
+            shaft = CachedBuffers.partial(AllPartialModels.SHAFT, be.getBlockState());
         }
         state.model = shaft.cardinalLighting(SmartBlockEntityRenderer.getCardinalLighting(level)).light(state.lightCoords)
             .color(KineticBlockEntityRenderer.getTintColor(be))
