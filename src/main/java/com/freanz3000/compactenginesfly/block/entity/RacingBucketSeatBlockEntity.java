@@ -134,23 +134,21 @@ public class RacingBucketSeatBlockEntity extends BlockEntity {
 
     }
 
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-
-        for(int i = 0; i < this.freq.length; ++i) {
+    @Override
+    protected void saveAdditional(ValueOutput view) {
+        super.saveAdditional(view);
+        for (int i = 0; i < this.freq.length; ++i) {
             if (!this.freq[i].isEmpty()) {
-                tag.put("Freq" + i, this.freq[i].save(registries));
+                view.store("Freq" + i, ItemStack.CODEC, this.freq[i]);
             }
         }
-
     }
 
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-
-        for(int i = 0; i < this.freq.length; ++i) {
-            this.freq[i] = tag.contains("Freq" + i) ? ItemStack.parseOptional(registries, tag.getCompound("Freq" + i)) : ItemStack.EMPTY;
+    @Override
+    protected void loadAdditional(ValueInput view) {
+        super.loadAdditional(view);
+        for (int i = 0; i < this.freq.length; ++i) {
+            this.freq[i] = view.read("Freq" + i, ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }
-
     }
 }
