@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
     public static final MapCodec<RacingBucketSeatBlock> CODEC = simpleCodec((p) -> new RacingBucketSeatBlock(p));
-    public static final DirectionProperty FACING;
+    public static final EnumProperty<Direction> FACING;
     private static final VoxelShape SHAPE;
 
     public RacingBucketSeatBlock(BlockBehaviour.Properties properties) {
@@ -65,8 +65,8 @@ public class RacingBucketSeatBlock extends SeatBlock implements EntityBlock {
         return SHAPE;
     }
 
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        return InteractionResult.PASS;
     }
 
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
