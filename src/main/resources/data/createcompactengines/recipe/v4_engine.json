@@ -2,18 +2,10 @@
   "type": "create:mechanical_crafting",
   "accept_mirrored": true,
   "key": {
-    "E": {
-      "item": "createdieselgenerators:huge_diesel_engine"
-    },
-    "T": {
-      "item": "createcompactengines:brass_fluid_tank"
-    },
-    "P": {
-      "item": "create:fluid_pipe"
-    },
-    "S": {
-      "item": "create:shaft"
-    }
+    "E": "createdieselgenerators:huge_diesel_engine",
+    "T": "createcompactengines:brass_fluid_tank",
+    "P": "create:fluid_pipe",
+    "S": "create:shaft"
   },
   "pattern": [
     "  E  ",
