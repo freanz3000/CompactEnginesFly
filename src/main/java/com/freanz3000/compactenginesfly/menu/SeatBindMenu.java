@@ -2,7 +2,7 @@ package com.freanz3000.compactenginesfly.menu;
 
 import com.freanz3000.compactenginesfly.block.entity.RacingBucketSeatBlockEntity;
 import com.freanz3000.compactenginesfly.registry.ModMenus;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -21,8 +21,8 @@ public class SeatBindMenu extends AbstractContainerMenu {
     private final RacingBucketSeatBlockEntity be;
     private final SimpleContainer ghost;
 
-    public SeatBindMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
-        this(id, inv, (RacingBucketSeatBlockEntity)inv.player.level().getBlockEntity(buf.readBlockPos()));
+    public SeatBindMenu(int id, Inventory inv, BlockPos pos) {
+        this(id, inv, (RacingBucketSeatBlockEntity) inv.player.level().getBlockEntity(pos));
     }
 
     public SeatBindMenu(int id, Inventory inv, RacingBucketSeatBlockEntity be) {
