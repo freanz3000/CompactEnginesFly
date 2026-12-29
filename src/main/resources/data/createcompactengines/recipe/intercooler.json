@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "N": {
-      "item": "minecraft:netherite_ingot"
-    },
-    "B": {
-      "tag": "c:plates/brass"
-    },
-    "P": {
-      "item": "create:fluid_pipe"
-    },
-    "F": {
-      "item": "create:propeller"
-    }
+    "N": "minecraft:netherite_ingot",
+    "B": "#c:plates/brass",
+    "P": "create:fluid_pipe",
+    "F": "create:propeller"
   },
   "pattern": [
     "NBN",
