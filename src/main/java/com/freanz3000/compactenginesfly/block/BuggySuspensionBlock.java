@@ -125,7 +125,7 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
                         }
                     }
 
-                    return InteractionResult.sidedSuccess(level.isClientSide());
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
                 }
             }
         }
