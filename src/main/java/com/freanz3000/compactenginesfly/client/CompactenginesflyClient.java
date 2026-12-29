@@ -12,6 +12,7 @@ import com.zurrtum.create.client.content.fluids.tank.FluidTankRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.gui.screens.MenuScreens;
 
@@ -38,7 +39,12 @@ public final class CompactenginesflyClient implements ClientModInitializer {
         ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((level, blockEntity) -> {
             if (blockEntity instanceof CompactEngineBlockEntity engine) {
                 ENGINES.remove(engine);
+                EngineSoundManager.stopEngine(engine.getBlockPos());
             }
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            ENGINES.clear();
+            EngineSoundManager.stopAll();
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null) {
