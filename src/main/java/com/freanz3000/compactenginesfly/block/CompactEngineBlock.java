@@ -61,17 +61,17 @@ public class CompactEngineBlock extends KineticBlock implements IBE<CompactEngin
 
     public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.is((Item)ModItems.MECHANIC_WRENCH.get())) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 this.withBlockEntityDo(level, pos, (be) -> be.openMenu(player));
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.sidedSuccess(level.isClientSide());
         } else if (stack.isEmpty()) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 this.withBlockEntityDo(level, pos, (be) -> be.openMenu(player));
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.sidedSuccess(level.isClientSide());
         } else {
             return InteractionResult.PASS;
         }
