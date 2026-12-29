@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.MenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -121,7 +121,7 @@ public EngineType getEngineType() {
             return "";
         } else {
             ResourceKey<Fluid> key = fluid.getFluid().builtInRegistryHolder().key();
-            return key == null ? "" : key.location().toString();
+            return key == null ? "" : key.identifier().toString();
         }
     }
 
@@ -257,8 +257,8 @@ public EngineType getEngineType() {
     }
 
     @Override
-    public void writeScreenOpeningData(ServerPlayer player, RegistryFriendlyByteBuf buf) {
-        buf.writeBlockPos(this.worldPosition);
+    public BlockPos getScreenOpeningData(ServerPlayer player) {
+        return this.worldPosition;
     }
 
     public Component getDisplayName() {
