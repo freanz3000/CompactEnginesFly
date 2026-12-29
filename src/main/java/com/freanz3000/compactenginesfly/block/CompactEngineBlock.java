@@ -79,12 +79,13 @@ public class CompactEngineBlock extends KineticBlock implements IBE<CompactEngin
         }
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            this.withBlockEntityDo(level, pos, CompactEngineBlockEntity::dropContents);
+    @Override
+    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof CompactEngineBlockEntity engine) {
+            engine.dropContents();
         }
-
-        super.onRemove(state, level, pos, newState, isMoving);
+        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
     }
 
     public Direction.Axis getRotationAxis(BlockState state) {
