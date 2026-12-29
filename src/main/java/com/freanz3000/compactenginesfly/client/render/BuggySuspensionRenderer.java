@@ -49,11 +49,10 @@ public class BuggySuspensionRenderer implements BlockEntityRenderer<BuggySuspens
         }
 
         ItemStackRenderState item = new ItemStackRenderState();
-        item.displayContext = ItemDisplayContext.NONE;
         itemModelResolver.appendItemLayers(item, wheel, ItemDisplayContext.NONE, level, null, 0);
         state.item = item;
 
-        Direction facing = state.blockState.getValue(HorizontalDirectionalBlock.FACING);
+        Direction facing = be.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         state.modelYaw = (facing.toYRot() + 180.0F) % 360.0F;
         if (be.isSablePresent()) {
             double extension = be.getLerpedExtension(partialTick);
