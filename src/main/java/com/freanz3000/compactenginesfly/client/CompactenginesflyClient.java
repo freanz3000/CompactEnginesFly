@@ -1,6 +1,5 @@
 package com.freanz3000.compactenginesfly.client;
 
-import com.freanz3000.compactenginesfly.block.entity.BuggySuspensionBlockEntity;
 import com.freanz3000.compactenginesfly.block.entity.CompactEngineBlockEntity;
 import com.freanz3000.compactenginesfly.client.render.BuggySuspensionRenderer;
 import com.freanz3000.compactenginesfly.client.render.CompactEngineRenderer;
@@ -15,7 +14,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
