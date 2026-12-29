@@ -30,6 +30,7 @@ import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult.Type;
@@ -243,6 +244,11 @@ public class BuggySuspensionBlockEntity extends KineticBlockEntity implements Bl
 
     public double getChasingYaw() {
         return this.chasingYaw;
+    }
+
+    @Override
+    protected AABB createRenderBoundingBox() {
+        return new AABB(this.worldPosition).inflate(2.8, 2.2, 2.8);
     }
 
     public void tick() {
