@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "offroad:tire", "required": false},
+    {"id": "offroad:small_tire", "required": false},
+    {"id": "offroad:large_tire", "required": false},
+    {"id": "offroad:monstrous_tire", "required": false},
+    {"id": "offroadstepup:tiny_tire", "required": false}
+  ]
+}

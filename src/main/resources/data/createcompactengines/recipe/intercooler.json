@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "F": {
+      "item": "create:propeller"
+    }
+  },
+  "pattern": [
+    "NBN",
+    "PFP",
+    "NBN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createcompactengines:intercooler"
+  }
+}

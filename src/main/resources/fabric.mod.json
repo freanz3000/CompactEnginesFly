@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "compactenginesfly",
+  "version": "${version}",
+  "name": "compactenginesfly",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/compactenginesfly/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "com.freanz3000.compactenginesfly.client.CompactenginesflyClient"
+    ],
+    "main": [
+      "com.freanz3000.compactenginesfly.Compactenginesfly"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
