@@ -36,7 +36,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.neoforged.fml.ModList; //again, no neoforge
+import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
@@ -89,7 +89,7 @@ public class BuggySuspensionBlockEntity extends KineticBlockEntity implements Bl
         this.queuedForcePos = new Vector3d();
         this.queuedForce = new Vector3d();
         this.forceTotal = new ForceTotal();
-        this.sablePresent = ModList.get().isLoaded("sable");
+        this.sablePresent = FabricLoader.getInstance().isModLoaded("sable");
         this.lastExtension = this.extension = (double)0.5F;
     }
 
@@ -388,41 +388,41 @@ public class BuggySuspensionBlockEntity extends KineticBlockEntity implements Bl
 
     }
 
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
-        tag.putFloat("Clearance", this.clearance);
-        tag.putFloat("Stiffness", this.stiffness);
-        tag.putFloat("Grip", this.grip);
-        tag.putInt("Selected", this.selected);
-        tag.putDouble("Extension", this.extension);
+    @Override
+    protected void write(ValueOutput view, boolean clientPacket) {
+        super.write(view, clientPacket);
+        view.putFloat("Clearance", this.clearance);
+        view.putFloat("Stiffness", this.stiffness);
+        view.putFloat("Grip", this.grip);
+        view.putInt("Selected", this.selected);
+        view.putDouble("Extension", this.extension);
         if (!this.wheel.isEmpty()) {
-            tag.put("Wheel", this.wheel.save(registries));
+            view.store("Wheel", ItemStack.CODEC, this.wheel);
         }
-
         if (clientPacket) {
-            tag.putInt("SteeringSignalStrength", this.lastServerSteeringSignal);
-            tag.putInt("SteeringSignalStrengthLeft", this.lastServerSteeringSignalLeft);
-            tag.putInt("SteeringSignalStrengthRight", this.lastServerSteeringSignalRight);
+            view.putInt("SteeringSignalStrength", this.lastServerSteeringSignal);
+            view.putInt("SteeringSignalStrengthLeft", this.lastServerSteeringSignalLeft);
+            view.putInt("SteeringSignalStrengthRight", this.lastServerSteeringSignalRight);
         }
-
     }
 
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        this.clearance = tag.contains("Clearance") ? tag.getFloat("Clearance") : 0.55F;
-        this.stiffness = tag.contains("Stiffness") ? tag.getFloat("Stiffness") : 0.45F;
-        this.grip = tag.contains("Grip") ? tag.getFloat("Grip") : 0.65F;
-        this.selected = tag.contains("Selected") ? tag.getInt("Selected") % 3 : 0;
-        this.extension = tag.contains("Extension") ? tag.getDouble("Extension") : (double)0.5F;
+    @Override
+    protected void read(ValueInput view, boolean clientPacket) {
+        super.read(view, clientPacket);
+        this.clearance = view.getFloatOr("Clearance", 0.55F);
+        this.stiffness = view.getFloatOr("Stiffness", 0.45F);
+        this.grip = view.getFloatOr("Grip", 0.65F);
+        this.selected = view.getIntOr("Selected", 0) % 3;
+        this.extension = view.getDoubleOr("Extension", 0.5F);
         this.lastExtension = this.extension;
-        this.wheel = tag.contains("Wheel") ? ItemStack.parseOptional(registries, tag.getCompound("Wheel")) : ItemStack.EMPTY;
-        if (clientPacket && tag.contains("SteeringSignalStrength")) {
-            this.clientSteeringSignal = tag.getInt("SteeringSignalStrength");
-            this.clientSteeringSignalLeft = tag.getInt("SteeringSignalStrengthLeft");
-            this.clientSteeringSignalRight = tag.getInt("SteeringSignalStrengthRight");
+        this.wheel = view.read("Wheel", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        if (clientPacket) {
+            this.clientSteeringSignal = view.getIntOr("SteeringSignalStrength", 0);
+            this.clientSteeringSignalLeft = view.getIntOr("SteeringSignalStrengthLeft", 0);
+            this.clientSteeringSignalRight = view.getIntOr("SteeringSignalStrengthRight", 0);
         }
-
     }
+
 
     private static record TerrainCastResult(double maxExtension, Direction normal, SubLevel subLevel, BlockPos minInteractingBlock) {
     }
