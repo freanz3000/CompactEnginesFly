@@ -103,7 +103,7 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
                         }
                     }
 
-                    return InteractionResult.sidedSuccess(level.isClientSide());
+                    return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
                 }
             }
         }
@@ -121,7 +121,7 @@ public class BuggySuspensionBlock extends KineticBlock implements IBE<BuggySuspe
                         ItemStack w = be.getWheel();
                         be.setWheel(ItemStack.EMPTY);
                         if (!player.getInventory().add(w)) {
-                            player.drop(w, false);
+                            Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), w);
                         }
                     }
 
