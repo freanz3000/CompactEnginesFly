@@ -81,10 +81,10 @@ public class BuggySuspensionRenderer implements BlockEntityRenderer<BuggySuspens
         pose.translate(0.0, state.hubY, -1.40625);
         pose.rotate(Axis.YP, state.steerRadians);
         if (state.flipped) {
-            pose.rotate(Axis.YP, Mth.PI);
+            pose.rotate(Axis.YP, (float) Math.PI);
         }
         pose.rotate(Axis.ZP, state.camberRadians);
-        pose.rotate(Axis.XP, Mth.HALF_PI);
+        pose.rotate(Axis.XP, (float) (Math.PI / 2.0));
         pose.rotate(Axis.YP, state.wheelRadians);
         pose.scale(1.12F, 1.12F, 1.12F);
         state.item.submit(pose, queue, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
