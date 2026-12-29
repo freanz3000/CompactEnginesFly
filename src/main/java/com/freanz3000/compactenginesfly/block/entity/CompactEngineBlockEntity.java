@@ -312,6 +312,7 @@ public EngineType getEngineType() {
         @Override
         public void markDirty() {
             CompactEngineBlockEntity.this.setChanged();
+            CompactEngineBlockEntity.this.updateGeneratedRotation();
             CompactEngineBlockEntity.this.sendData();
         }
     }
