@@ -9,8 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.neoforged.api.distmarker.Dist; //no neoforge
-import net.neoforged.api.distmarker.OnlyIn; // no neoforge
 
 @OnlyIn(Dist.CLIENT)
 public final class EngineSoundManager {
