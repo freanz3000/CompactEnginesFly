@@ -38,6 +38,13 @@ public final class EngineSoundManager {
         }
     }
 
+    public static void stopEngine(BlockPos pos) {
+        EngineSoundInstance sound = ACTIVE.remove(pos);
+        if (sound != null) {
+            sound.stopSound();
+        }
+    }
+
     public static void stopAll() {
         ACTIVE.values().forEach(EngineSoundInstance::stopSound);
         ACTIVE.clear();
