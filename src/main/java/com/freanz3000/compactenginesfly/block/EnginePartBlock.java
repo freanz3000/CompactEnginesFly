@@ -51,7 +51,7 @@ public class EnginePartBlock extends Block {
 
     public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.is((Item)ModItems.MECHANIC_WRENCH.get())) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 BlockEntity var9 = level.getBlockEntity(masterPos(pos, state));
                 if (var9 instanceof CompactEngineBlockEntity) {
                     CompactEngineBlockEntity be = (CompactEngineBlockEntity)var9;
@@ -59,14 +59,14 @@ public class EnginePartBlock extends Block {
                 }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.sidedSuccess(level.isClientSide());
         } else {
             return InteractionResult.PASS;
         }
     }
 
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.isCreative()) {
+        if (!level.isClientSide() && player.isCreative()) {
             BlockPos m = masterPos(pos, state);
             BlockState ms = level.getBlockState(m);
             if (ms.getBlock() instanceof CompactEngineBlock && ms.getValue(CompactEngineBlock.FACING) == state.getValue(FACING)) {
